@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Kinetic Particle Quantum Mesh</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #050508;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #e0e0e8;
+    }
+
+    #canvas-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* Customization Sidebar */
+    .control-panel {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 10;
+      width: 320px;
+      background: rgba(15, 15, 25, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+    }
+
+    .control-group {
+      margin-bottom: 18px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #aaa;
+      margin-bottom: 8px;
+    }
+
+    label span.val {
+      color: #00ffaa;
+      font-family: monospace;
+      font-weight: bold;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #00ffaa;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      background: #12121f;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      color: #fff;
+      outline: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    select:focus {
+      border-color: #00ffaa;
+    }
+
+    .help-text {
+      font-size: 0.75rem;
+      color: #666;
+      margin-top: 15px;
+      text-align: center;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container">
+    <canvas id="visualizer"></canvas>
+  </div>
+
+  <div class="control-panel">
+    <h2>Engine Config</h2>
+
+    <div class="control-group">
+      <label>Morph Pattern</label>
+      <select id="morphPattern">
+        <option value="tunnel">Tunnel Wave</option>
+        <option value="tornado">Spiral Tornado</option>
+        <option value="helix">Double Helix</option>
+        <option value="fabric">Cosmic Fabric</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label>Color Scheme</label>
+      <select id="colorScheme">
+        <option value="cyberpunk">Cyberpunk Purple</option>
+        <option value="matrix">Neon Matrix</option>
+        <option value="solar">Solar Flare</option>
+        <option value="rainbow">Rainbow Phase</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label>Density (Rings) <span class="val" id="val-rings">40</span></label>
+      <input type="range" id="rings" min="10" max="100" value="45">
+    </div>
+
+    <div class="control-group">
+      <label>Wave Speed <span class="val" id="val-speed">1.0</span></label>
+      <input type="range" id="speed" min="0.1" max="3.0" step="0.1" value="1.0">
+    </div>
+
+    <div class="control-group">
+      <label>Wave Amplitude <span class="val" id="val-amplitude">1.0</span></label>
+      <input type="range" id="amplitude" min="0.1" max="3.0" step="0.1" value="1.2">
+    </div>
+
+    <div class="control-group">
+      <label>Particle Size <span class="val" id="val-size">2.0</span></label>
+      <input type="range" id="pSize" min="1.0" max="5.0" step="0.5" value="2.0">
+    </div>
+
+    <div class="help-text">
+      Left Click + Drag to rotate view in 3D.<br>Scroll to zoom in / out.
+    </div>
+  </div>
+
+  <!-- Externalized Application Engine script linkage -->
+  <script src="app.js"></script>
+</body>
+</html>
