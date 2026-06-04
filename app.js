@@ -28,6 +28,8 @@ let camera = {
     prevMouseY: 0
 };
 
+let isPreview = false;
+
 // Timeline counter tracking runtime offsets
 let time = 0;
 
@@ -298,17 +300,47 @@ function animate() {
 resizeCanvas();
 initControls();
 
-// Mobile control toggle wiring
 const controlPanel = document.querySelector('.control-panel');
 const controlToggle = document.getElementById('controlToggle');
+const previewButton = document.getElementById('previewButton');
+
+function setPreviewState(active) {
+    isPreview = active;
+    document.body.classList.toggle('preview-active', active);
+    if (previewButton) {
+        previewButton.textContent = active ? 'Exit Preview' : 'Preview';
+        previewButton.classList.toggle('exit', active);
+    }
+    if (controlToggle) {
+        controlToggle.textContent = active ? '✕ Exit Preview' : '☰ Menu';
+        controlToggle.setAttribute('aria-label', active ? 'Exit Preview' : 'Open Controls');
+        controlToggle.setAttribute('aria-expanded', active ? 'true' : 'false');
+    }
+    if (active && controlPanel) {
+        controlPanel.classList.remove('open');
+    }
+}
+
+if (previewButton) {
+    previewButton.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPreviewState(!isPreview);
+    });
+}
+
 if (controlToggle && controlPanel) {
     controlToggle.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (isPreview) {
+            setPreviewState(false);
+            return;
+        }
         const isOpen = controlPanel.classList.toggle('open');
         controlToggle.setAttribute('aria-expanded', isOpen);
     });
+
     window.addEventListener('click', (e) => {
-        if (window.innerWidth <= 768 && controlPanel.classList.contains('open')) {
+        if (window.innerWidth <= 768 && controlPanel.classList.contains('open') && !isPreview) {
             if (!e.target.closest('.control-panel') && !e.target.closest('#controlToggle')) {
                 controlPanel.classList.remove('open');
                 controlToggle.setAttribute('aria-expanded', false);
@@ -317,4 +349,15 @@ if (controlToggle && controlPanel) {
     });
 }
 
+window.addEventListener('resize', () => {
+    resizeCanvas();
+    if (window.innerWidth > 768 && controlPanel) {
+        controlPanel.classList.remove('open');
+    }
+    if (isPreview) {
+        setPreviewState(true);
+    }
+});
+
+setPreviewState(false);
 requestAnimationFrame(animate);

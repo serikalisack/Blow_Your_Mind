@@ -138,18 +138,80 @@
       right: 20px;
       z-index: 11;
       display: none;
-      width: 44px;
+      min-width: 56px;
       height: 44px;
-      border-radius: 10px;
-      background: rgba(10,10,15,0.6);
+      border-radius: 12px;
+      background: rgba(10,10,15,0.78);
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.06);
-      font-size: 1.2rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 1rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 0 12px;
+      gap: 6px;
       backdrop-filter: blur(6px);
+    }
+
+    .panel-top-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .preview-button {
+      padding: 0.8rem 1rem;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(0, 170, 255, 0.12);
+      color: #82d6ff;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .preview-button:hover,
+    .preview-button.exit {
+      background: rgba(0, 170, 255, 0.22);
+    }
+
+    .control-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .orientation-hint {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.05);
+      color: #c6d4ff;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    @media (min-width: 1100px) {
+      .control-panel {
+        width: 640px;
+      }
+
+      .control-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .control-group {
+        margin-bottom: 0;
+      }
+
+      .help-text,
+      .orientation-hint {
+        grid-column: 1 / -1;
+      }
     }
 
     /* Small screen / mobile adjustments */
@@ -161,8 +223,8 @@
         top: auto;
         bottom: 20px;
         border-radius: 12px;
-        padding: 16px;
-        max-height: 70vh;
+        padding: 18px;
+        max-height: 78vh;
         overflow: auto;
       }
 
@@ -175,8 +237,18 @@
       }
 
       label {
-        font-size: 0.9rem;
+        font-size: 0.92rem;
       }
+
+      .orientation-hint {
+        display: block;
+      }
+    }
+
+    body.preview-active .control-panel {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(120%);
     }
   </style>
 </head>
@@ -189,46 +261,55 @@
   <button id="controlToggle" class="control-toggle" aria-expanded="false">☰</button>
 
   <div class="control-panel">
-    <h2>Engine Config</h2>
-
-    <div class="control-group">
-      <label>Morph Pattern</label>
-      <select id="morphPattern">
-        <option value="tunnel">Tunnel Wave</option>
-        <option value="tornado">Spiral Tornado</option>
-        <option value="helix">Double Helix</option>
-        <option value="fabric">Cosmic Fabric</option>
-      </select>
+    <div class="panel-top-row">
+      <h2>Engine Config</h2>
+      <button id="previewButton" class="preview-button" type="button">Preview</button>
     </div>
 
-    <div class="control-group">
-      <label>Color Scheme</label>
-      <select id="colorScheme">
-        <option value="cyberpunk">Cyberpunk Purple</option>
-        <option value="matrix">Neon Matrix</option>
-        <option value="solar">Solar Flare</option>
-        <option value="rainbow">Rainbow Phase</option>
-      </select>
+    <div class="control-grid">
+      <div class="control-group">
+        <label>Morph Pattern</label>
+        <select id="morphPattern">
+          <option value="tunnel">Tunnel Wave</option>
+          <option value="tornado">Spiral Tornado</option>
+          <option value="helix">Double Helix</option>
+          <option value="fabric">Cosmic Fabric</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Color Scheme</label>
+        <select id="colorScheme">
+          <option value="cyberpunk">Cyberpunk Purple</option>
+          <option value="matrix">Neon Matrix</option>
+          <option value="solar">Solar Flare</option>
+          <option value="rainbow">Rainbow Phase</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Density (Rings) <span class="val" id="val-rings">40</span></label>
+        <input type="range" id="rings" min="10" max="100" value="45">
+      </div>
+
+      <div class="control-group">
+        <label>Wave Speed <span class="val" id="val-speed">1.0</span></label>
+        <input type="range" id="speed" min="0.1" max="3.0" step="0.1" value="1.0">
+      </div>
+
+      <div class="control-group">
+        <label>Wave Amplitude <span class="val" id="val-amplitude">1.0</span></label>
+        <input type="range" id="amplitude" min="0.1" max="3.0" step="0.1" value="1.2">
+      </div>
+
+      <div class="control-group">
+        <label>Particle Size <span class="val" id="val-size">2.0</span></label>
+        <input type="range" id="pSize" min="1.0" max="5.0" step="0.5" value="2.0">
+      </div>
     </div>
 
-    <div class="control-group">
-      <label>Density (Rings) <span class="val" id="val-rings">40</span></label>
-      <input type="range" id="rings" min="10" max="100" value="45">
-    </div>
-
-    <div class="control-group">
-      <label>Wave Speed <span class="val" id="val-speed">1.0</span></label>
-      <input type="range" id="speed" min="0.1" max="3.0" step="0.1" value="1.0">
-    </div>
-
-    <div class="control-group">
-      <label>Wave Amplitude <span class="val" id="val-amplitude">1.0</span></label>
-      <input type="range" id="amplitude" min="0.1" max="3.0" step="0.1" value="1.2">
-    </div>
-
-    <div class="control-group">
-      <label>Particle Size <span class="val" id="val-size">2.0</span></label>
-      <input type="range" id="pSize" min="1.0" max="5.0" step="0.5" value="2.0">
+    <div class="orientation-hint">
+      Mobile Rotation Mode: drag to orbit the quantum mesh, and swipe up/down or use pinch gestures to zoom on supported devices.
     </div>
 
     <div class="help-text">
