@@ -81,6 +81,28 @@ function initControls() {
     });
 
     window.addEventListener('mouseup', () => camera.isDragging = false);
+
+    // Touch support for mobile dragging
+    window.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        if (t.target && t.target.closest && t.target.closest('.control-panel')) return;
+        camera.isDragging = true;
+        camera.prevMouseX = t.clientX;
+        camera.prevMouseY = t.clientY;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+        if (!camera.isDragging) return;
+        const t = e.touches[0];
+        const deltaX = t.clientX - camera.prevMouseX;
+        const deltaY = t.clientY - camera.prevMouseY;
+        camera.rotY += deltaX * 0.007;
+        camera.rotX += deltaY * 0.007;
+        camera.prevMouseX = t.clientX;
+        camera.prevMouseY = t.clientY;
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => camera.isDragging = false);
     
     window.addEventListener('wheel', (e) => {
         if(e.target.closest('.control-panel')) return;
@@ -275,4 +297,24 @@ function animate() {
 // Fire up engine setup operations
 resizeCanvas();
 initControls();
+
+// Mobile control toggle wiring
+const controlPanel = document.querySelector('.control-panel');
+const controlToggle = document.getElementById('controlToggle');
+if (controlToggle && controlPanel) {
+    controlToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = controlPanel.classList.toggle('open');
+        controlToggle.setAttribute('aria-expanded', isOpen);
+    });
+    window.addEventListener('click', (e) => {
+        if (window.innerWidth <= 768 && controlPanel.classList.contains('open')) {
+            if (!e.target.closest('.control-panel') && !e.target.closest('#controlToggle')) {
+                controlPanel.classList.remove('open');
+                controlToggle.setAttribute('aria-expanded', false);
+            }
+        }
+    });
+}
+
 requestAnimationFrame(animate);
